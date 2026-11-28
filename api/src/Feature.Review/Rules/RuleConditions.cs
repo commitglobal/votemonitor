@@ -235,7 +235,13 @@ public static class RuleConditions
         if (recordType != ReportRecordType.QuickReport)
         {
             fields["formId"] = listFields["formId"];
+            // Records with answers: whether any answer is flagged, and how many of the questions shown were answered.
+            fields["hasFlaggedAnswers"] = listFields["hasFlaggedAnswers"];
+            fields["questionsAnswered"] = listFields["questionsAnswered"];
+            fields["hasNotes"] = listFields["hasNotes"];
         }
+
+        fields["hasAttachments"] = listFields["hasAttachments"];
 
         if (recordType == ReportRecordType.FormSubmission || recordType == ReportRecordType.IncidentReport)
         {
@@ -259,10 +265,20 @@ public static class RuleConditions
             fields["incidentCategory"] = listFields["incidentCategory"];
         }
 
-        if (kind == AutomationRuleKind.Reviewer && recordType != ReportRecordType.CitizenReport)
+        if (recordType != ReportRecordType.CitizenReport)
         {
             // The quick report list doesn't filter by tags, but its entries carry them like the submissions'.
             fields["tags"] = V2ReportFilterFields.FormSubmissions["tags"];
+            // Which coalition member's observer sent it (the entries are read as the coalition's data).
+            fields["coalitionMemberId"] = listFields["coalitionMemberId"];
+        }
+
+        if (kind == AutomationRuleKind.Reviewer)
+        {
+            // The NGO's own review work, set before a record enters a stage. Not for the rules that run on submit and
+            // edit: they set severity and labels themselves, so they would depend on each other's order.
+            fields["severity"] = listFields["severity"];
+            fields["labels"] = listFields["labels"];
         }
 
         return fields;
