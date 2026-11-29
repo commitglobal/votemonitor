@@ -181,8 +181,8 @@ public class LabelRuleTests : BaseApiTestFixture
         Errors(Send(alfa.Admin, HttpMethod.Post, RulesUri(er), Rule("South", ["Ballot"], recordTypes: ["CitizenReport"])))
             .Select(x => x.Name).Should().Equal("recordTypes");
         Errors(Send(alfa.Admin, HttpMethod.Post, RulesUri(er),
-                Rule("South", ["Ballot"], Where(new { field = "tags", op = "in", values = new[] { "urban" } }))))
-            .Should().Equal(("conditions", "Field 'tags' can't be used in label rules"));
+                Rule("South", ["Ballot"], Where(new { field = "severity", op = "in", values = new[] { "Urgent" } }))))
+            .Should().Equal(("conditions", "Field 'severity' can't be used in label rules"));
 
         // Ten distinct labels are fine, also with case duplicates and padding beyond them.
         var ten = Enumerable.Range(0, 10).Select(x => $"label {x}").ToList();

@@ -182,8 +182,8 @@ public class FollowUpRuleTests : BaseApiTestFixture
         Errors(Send(alfa.Admin, HttpMethod.Post, RulesUri(er), Rule("South", needs.Id, recordTypes: ["CitizenReport"])))
             .Select(x => x.Name).Should().Equal("recordTypes");
         Errors(Send(alfa.Admin, HttpMethod.Post, RulesUri(er),
-                Rule("South", needs.Id, Where(new { field = "tags", op = "in", values = new[] { "urban" } }))))
-            .Should().Equal(("conditions", "Field 'tags' can't be used in follow-up rules"));
+                Rule("South", needs.Id, Where(new { field = "severity", op = "in", values = new[] { "Urgent" } }))))
+            .Should().Equal(("conditions", "Field 'severity' can't be used in follow-up rules"));
 
         // The default is allowed; it never changes anything.
         Send(alfa.Admin, HttpMethod.Post, RulesUri(er), Rule("Default", Status(alfa.Admin, er, "Not applicable").Id))

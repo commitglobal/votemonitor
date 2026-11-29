@@ -173,8 +173,8 @@ public class SeverityRuleTests : BaseApiTestFixture
         Errors(Send(alfa.Admin, HttpMethod.Post, RulesUri(er), Rule("South", "High", recordTypes: ["CitizenReport"])))
             .Select(x => x.Name).Should().Equal("recordTypes");
         Errors(Send(alfa.Admin, HttpMethod.Post, RulesUri(er),
-                Rule("South", "High", Where(new { field = "tags", op = "in", values = new[] { "urban" } }))))
-            .Should().Equal(("conditions", "Field 'tags' can't be used in severity rules"));
+                Rule("South", "High", Where(new { field = "severity", op = "in", values = new[] { "Urgent" } }))))
+            .Should().Equal(("conditions", "Field 'severity' can't be used in severity rules"));
         Errors(Send(alfa.Admin, HttpMethod.Post, RulesUri(er),
                 Rule("South", "High", Where(answer), ["FormSubmission", "QuickReport"])))
             .Should().Equal(("conditions", "Answer conditions can't be used for quick reports"));
