@@ -137,7 +137,8 @@ public class ListQuestionResponsesTests : BaseApiTestFixture
 
             // Assert: the coalition's answers include the NGO's own, never fewer.
             coalition.TotalCount.Should().BeGreaterThanOrEqualTo(ngo.TotalCount);
-            coalition.Items.Select(x => x.SubmissionId).Should().Contain(ngo.Items.Select(x => x.SubmissionId));
+            // Answers are random, so the NGO may have none for this question: an empty list is still a subset.
+            ngo.Items.Select(x => x.SubmissionId).Should().BeSubsetOf(coalition.Items.Select(x => x.SubmissionId));
             coalition.Items.Should().AllSatisfy(item => item.Answer!.QuestionId.Should().Be(question.Id));
         }
     }
