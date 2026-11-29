@@ -23,6 +23,7 @@ public class IncidentReportsDataTable
             "TimeSubmitted",
             "FollowUpStatus",
             "Labels",
+            "Completed",
             "LocationType",
             "LocationDescription",
             "Level1",

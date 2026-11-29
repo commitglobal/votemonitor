@@ -39,7 +39,8 @@ public class IncidentReportModel
     public string Email { get; set; } = default!;
     public string PhoneNumber { get; set; } = default!;
     public string[] Tags { get; set; } = [];
-    public bool IsCompleted { get; set; } = default!;
+    /// <summary>Marked completed by the observer, or nothing shown left unanswered.</summary>
+    public bool Completed { get; set; }
     public BaseAnswer[] Answers { get; set; } = [];
     public NoteModel[] Notes { get; set; } = [];
     public SubmissionAttachmentModel[] Attachments { get; set; } = [];

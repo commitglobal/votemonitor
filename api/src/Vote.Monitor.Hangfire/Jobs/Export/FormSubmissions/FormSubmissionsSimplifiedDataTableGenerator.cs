@@ -47,6 +47,7 @@ public class FormSubmissionsSimplifiedDataTableGenerator
            submission.TimeSubmitted.ToString("s"),
            submission.FollowUpStatusName ?? submission.FollowUpStatus.Value,
            string.Join("; ", submission.Labels ?? []),
+           submission.Completed,
            submission.Level1,
            submission.Level2,
            submission.Level3,

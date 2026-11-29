@@ -87,6 +87,16 @@ public static class V2ReportFilterFields
         EmptySql: LabelSql.EntryHasNoLabels,
         IsArray: true);
 
+    /// <summary>
+    /// Whether a form submission or incident report is complete: the observer marked it completed in the app, or
+    /// nothing they were shown is left unanswered. The app only offers the mark while questions are unanswered, so a
+    /// fully answered record would otherwise never read as completed.
+    /// </summary>
+    public const string IsCompletedSql = "(s.\"IsCompleted\" OR s.\"NumberOfUnansweredQuestions\" = 0)";
+
+    private static readonly FilterField IsCompletedField =
+        new(IsCompletedSql, "boolean", FilterOperators.Boolean, FilterValue.Boolean);
+
     public static readonly IReadOnlyDictionary<string, FilterField> FormSubmissions =
         new Dictionary<string, FilterField>
         {
@@ -131,7 +141,8 @@ public static class V2ReportFilterFields
             ["formType"] = new("s.\"FormType\"", "text", FilterOperators.Set, FilterValue.Enum<FormType>()),
             ["formStatus"] = new("s.\"FormStatus\"", "text", FilterOperators.Set, FilterValue.Enum<FormStatus>()),
             ["questionsAnswered"] = new("s.\"QuestionsAnswered\"", "text", FilterOperators.Set,
-                FilterValue.Enum<QuestionsAnsweredFilter>())
+                FilterValue.Enum<QuestionsAnsweredFilter>()),
+            ["isCompleted"] = IsCompletedField
         };
 
     public static readonly IReadOnlyDictionary<string, FilterField> CitizenReports =
@@ -206,7 +217,7 @@ public static class V2ReportFilterFields
             ["labels"] = LabelsField,
             ["locationType"] = new("s.\"LocationType\"", "text", FilterOperators.Set,
                 IncidentReportLocationTypeValue),
-            ["isCompleted"] = new("s.\"IsCompleted\"", "boolean", FilterOperators.Boolean, FilterValue.Boolean),
+            ["isCompleted"] = IsCompletedField,
             ["hasNotes"] = new("s.\"HasNotes\"", "boolean", FilterOperators.Boolean, FilterValue.Boolean),
             ["hasComments"] = new("s.\"HasComments\"", "boolean", FilterOperators.Boolean, FilterValue.Boolean),
             ["hasAttachments"] = new("s.\"HasAttachments\"", "boolean", FilterOperators.Boolean, FilterValue.Boolean),

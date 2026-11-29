@@ -22,6 +22,7 @@ public class IncidentReportsSimplifiedDataTable
             "TimeSubmitted",
             "FollowUpStatus",
             "Labels",
+            "Completed",
             "LocationType",
             "LocationDescription",
             "Level1",

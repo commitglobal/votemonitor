@@ -188,7 +188,8 @@ public class ExportFormSubmissionsJob(
             	s."FollowUpStatus",
             	{V2ReportFilterFields.FollowUpStatusNameSql("s.\"SubmissionId\"", "FormSubmission")} AS "FollowUpStatusName",
             	s."Labels",
-            	s."IsCompleted",
+            	-- Completed: marked by the observer, or nothing shown left unanswered (the app offers the mark only then).
+            	{V2ReportFilterFields.IsCompletedSql} AS "Completed",
             	"ExportGetFormSubmissionComments"(@ngoId, s."SubmissionId") AS "Comments"
             FROM
             	"GetFormSubmissionEntries"(@electionRoundId, @ngoId, @dataSource) s

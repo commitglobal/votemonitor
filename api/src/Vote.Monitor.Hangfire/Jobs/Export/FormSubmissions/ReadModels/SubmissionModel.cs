@@ -35,7 +35,8 @@ public class SubmissionModel
     public string Email { get; init; } = default!;
     public string PhoneNumber { get; init; } = default!;
     public string[] Tags { get; init; } = [];
-    public bool IsCompleted { get; init; } = default!;
+    /// <summary>Marked completed by the observer, or nothing shown left unanswered.</summary>
+    public bool Completed { get; init; }
     public BaseAnswer[] Answers { get; init; }
     public NoteModel[] Notes { get; init; }
     public SubmissionAttachmentModel[] Attachments { get; init; }
