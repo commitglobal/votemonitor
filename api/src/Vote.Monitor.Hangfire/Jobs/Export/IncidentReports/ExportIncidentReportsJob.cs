@@ -137,7 +137,9 @@ public class ExportIncidentReportsJob(
 
         var sql = $"""
             SELECT r.*, {V2ReportFilterFields.FollowUpStatusNameSql("r.\"IncidentReportId\"", "IncidentReport")} AS "FollowUpStatusName",
-                {LabelSql.LabelsOf("r.\"IncidentReportId\"", "IncidentReport")} AS "Labels"
+                {LabelSql.LabelsOf("r.\"IncidentReportId\"", "IncidentReport")} AS "Labels",
+                -- Completed: marked by the observer, or nothing shown left unanswered (the app offers the mark only then).
+                (SELECT {V2ReportFilterFields.IsCompletedSql} FROM "IncidentReports" s WHERE s."Id" = r."IncidentReportId") AS "CompletedByRule"
             FROM "ExportGetIncidentReports"(
                 @electionRoundId, @ngoId, @dataSource, @coalitionMemberId, @searchText, @locationType,
                 @level1, @level2, @level3, @level4, @level5, @pollingStationNumber, @pollingStationId,

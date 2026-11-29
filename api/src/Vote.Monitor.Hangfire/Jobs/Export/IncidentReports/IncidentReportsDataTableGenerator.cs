@@ -48,6 +48,7 @@ public class IncidentReportsDataTableGenerator
                 incidentReport.TimeSubmitted.ToString("s"),
                 incidentReport.FollowUpStatusName ?? incidentReport.FollowUpStatus.Value,
                 string.Join("; ", incidentReport.Labels ?? []),
+                incidentReport.CompletedByRule,
                 incidentReport.LocationType.ToString(),
 
                 incidentReport.LocationDescription ?? "",

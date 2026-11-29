@@ -24,6 +24,7 @@ public class FormSubmissionsDataTable
             "TimeSubmitted",
             "FollowUpStatus",
             "Labels",
+            "Completed",
             "Level1",
             "Level2",
             "Level3",

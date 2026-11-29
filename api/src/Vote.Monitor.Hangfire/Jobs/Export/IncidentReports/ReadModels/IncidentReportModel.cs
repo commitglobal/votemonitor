@@ -39,7 +39,11 @@ public class IncidentReportModel
     public string Email { get; set; } = default!;
     public string PhoneNumber { get; set; } = default!;
     public string[] Tags { get; set; } = [];
+    /// <summary>The observer's own "mark as completed" flag.</summary>
     public bool IsCompleted { get; set; } = default!;
+
+    /// <summary>Completed as exported: marked by the observer, or nothing shown left unanswered.</summary>
+    public bool CompletedByRule { get; set; }
     public BaseAnswer[] Answers { get; set; } = [];
     public NoteModel[] Notes { get; set; } = [];
     public SubmissionAttachmentModel[] Attachments { get; set; } = [];
