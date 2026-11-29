@@ -23,11 +23,13 @@ public class Endpoint(INpgsqlConnectionFactory dbConnectionFactory)
         var sql = """
                   SELECT COUNT(*)
                   FROM "GetCorrectableRecords"(@electionRoundId, @recordTypes, @recordId, @monitoringNgoId, @searchText,
-                      @pollingStationNumber, @correctedOnly, @level1, @level2, @level3, @level4, @level5);
+                      @pollingStationNumber, @correctedOnly, @level1, @level2, @level3, @level4, @level5)
+                  WHERE @idFilter IS NULL OR "Id"::text ILIKE @idFilter;
 
                   SELECT *
                   FROM "GetCorrectableRecords"(@electionRoundId, @recordTypes, @recordId, @monitoringNgoId, @searchText,
                       @pollingStationNumber, @correctedOnly, @level1, @level2, @level3, @level4, @level5)
+                  WHERE @idFilter IS NULL OR "Id"::text ILIKE @idFilter
                   ORDER BY
                       CASE WHEN @sortExpression = 'SubmittedAt ASC' THEN "SubmittedAt" END ASC,
                       CASE WHEN @sortExpression = 'SubmittedAt DESC' THEN "SubmittedAt" END DESC,
@@ -47,6 +49,7 @@ public class Endpoint(INpgsqlConnectionFactory dbConnectionFactory)
             recordId = (Guid?)null,
             monitoringNgoId = req.MonitoringNgoId,
             searchText = ToContainsPattern(req.SearchText),
+            idFilter = ToContainsPattern(req.IdFilter),
             pollingStationNumber = ToContainsPattern(req.PollingStationNumberFilter),
             correctedOnly = req.CorrectedOnly,
             level1 = NonEmpty(req.Level1Filter),
