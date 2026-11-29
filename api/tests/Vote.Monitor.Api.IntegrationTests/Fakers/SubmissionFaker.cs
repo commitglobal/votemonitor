@@ -5,13 +5,14 @@ namespace Vote.Monitor.Api.IntegrationTests.Fakers;
 
 public sealed class SubmissionFaker : Faker<FormSubmissionRequest>
 {
-    public SubmissionFaker(Guid formId, Guid pollingStationId, List<BaseQuestionRequest> questions)
+    public SubmissionFaker(Guid formId, Guid pollingStationId, List<BaseQuestionRequest> questions,
+        bool answerAllQuestions = false)
     {
         Rules((f, x) =>
         {
             x.PollingStationId = pollingStationId;
             x.FormId = formId;
-            x.Answers = f.PickRandom(questions, f.Random.Int(0, questions.Count))
+            x.Answers = (answerAllQuestions ? questions : f.PickRandom(questions, f.Random.Int(0, questions.Count)))
                 .Select(Answers.GetFakeAnswer).ToList();
         });
     }

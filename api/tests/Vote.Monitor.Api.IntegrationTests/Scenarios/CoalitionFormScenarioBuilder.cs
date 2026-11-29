@@ -19,10 +19,11 @@ public class CoalitionFormScenarioBuilder
         _form = form;
     }
 
-    public CoalitionFormScenarioBuilder WithSubmission(ScenarioObserver observer, ScenarioPollingStation pollingStation)
+    public CoalitionFormScenarioBuilder WithSubmission(ScenarioObserver observer, ScenarioPollingStation pollingStation,
+        bool answerAllQuestions = false)
     {
         var pollingStationId = _parentBuilder.ParentBuilder.PollingStationByName(pollingStation);
-        var submission = new SubmissionFaker(_form.Id, pollingStationId, _form.Questions).Generate();
+        var submission = new SubmissionFaker(_form.Id, pollingStationId, _form.Questions, answerAllQuestions).Generate();
 
         var observerClient = _parentBuilder.ParentBuilder.ParentBuilder.ClientFor(observer);
 
