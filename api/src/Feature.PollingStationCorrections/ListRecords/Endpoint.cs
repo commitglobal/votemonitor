@@ -1,4 +1,4 @@
-using Feature.PollingStationCorrections.Models;
+﻿using Feature.PollingStationCorrections.Models;
 using Vote.Monitor.Domain.Specifications;
 
 namespace Feature.PollingStationCorrections.ListRecords;
@@ -22,12 +22,12 @@ public class Endpoint(INpgsqlConnectionFactory dbConnectionFactory)
     {
         var sql = """
                   SELECT COUNT(*)
-                  FROM "GetCorrectableRecords"(@electionRoundId, @recordTypes, @recordId, @monitoringNgoId, @searchText,
+                  FROM "GetCorrectableRecords"(@electionRoundId, @recordTypes, @recordId, @monitoringNgoIds, @monitoringObserverIds, @searchText,
                       @pollingStationNumber, @correctedOnly, @level1, @level2, @level3, @level4, @level5)
                   WHERE @idFilter IS NULL OR "Id"::text ILIKE @idFilter;
 
                   SELECT *
-                  FROM "GetCorrectableRecords"(@electionRoundId, @recordTypes, @recordId, @monitoringNgoId, @searchText,
+                  FROM "GetCorrectableRecords"(@electionRoundId, @recordTypes, @recordId, @monitoringNgoIds, @monitoringObserverIds, @searchText,
                       @pollingStationNumber, @correctedOnly, @level1, @level2, @level3, @level4, @level5)
                   WHERE @idFilter IS NULL OR "Id"::text ILIKE @idFilter
                   ORDER BY
@@ -47,7 +47,8 @@ public class Endpoint(INpgsqlConnectionFactory dbConnectionFactory)
             electionRoundId = req.ElectionRoundId,
             recordTypes = req.RecordType?.Select(x => x.Value).Distinct().ToArray() ?? [],
             recordId = (Guid?)null,
-            monitoringNgoId = req.MonitoringNgoId,
+            monitoringNgoIds = req.MonitoringNgoId?.Distinct().ToArray() ?? [],
+            monitoringObserverIds = req.MonitoringObserverId?.Distinct().ToArray() ?? [],
             searchText = ToContainsPattern(req.SearchText),
             idFilter = ToContainsPattern(req.IdFilter),
             pollingStationNumber = ToContainsPattern(req.PollingStationNumberFilter),

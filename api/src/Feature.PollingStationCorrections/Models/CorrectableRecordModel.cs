@@ -5,6 +5,12 @@ public record CorrectableRecordModel
 {
     public required Guid Id { get; init; }
     public required string RecordType { get; init; }
+
+    /// <summary>The monitoring NGO whose observer sent the record.</summary>
+    public required Guid MonitoringNgoId { get; init; }
+
+    /// <summary>The observer's membership in the round (<c>MonitoringObservers.Id</c>).</summary>
+    public required Guid MonitoringObserverId { get; init; }
     public required string ObserverName { get; init; }
     public required string? ObserverEmail { get; init; }
 

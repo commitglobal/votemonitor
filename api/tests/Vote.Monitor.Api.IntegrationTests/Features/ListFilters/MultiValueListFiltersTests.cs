@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Text.Json;
 using Vote.Monitor.Api.IntegrationTests.Consts;
 using Vote.Monitor.Api.IntegrationTests.Scenarios;
@@ -238,6 +238,98 @@ public class MultiValueListFiltersTests : BaseApiTestFixture
         Ids(scenarioData.PlatformAdmin, url + $"?idFilter={id}", "submissionId").Should().Equal(id);
         Ids(scenarioData.PlatformAdmin, url + $"?idFilter={id.Substring(9, 9).ToUpperInvariant()}", "submissionId").Should().Contain(id);
         Count(scenarioData.PlatformAdmin, url + "?idFilter=not-an-id").Should().Be(0);
+    }
+
+    [Test]
+    public void CorrectableRecords_ShouldKeepRecordsOfAnyNgoOrObserver()
+    {
+        var scenarioData = TwoNgosScenario();
+        var url = $"/api/election-rounds/{scenarioData.ElectionRoundId}/polling-station-corrections:records";
+        var (alfa, beta) = MonitoringNgoIds(scenarioData);
+        var (alice, bob) = Observers(scenarioData);
+
+        Count(scenarioData.PlatformAdmin, url).Should().Be(3);
+        Count(scenarioData.PlatformAdmin, url + $"?monitoringNgoId={alfa}").Should().Be(2);
+        Count(scenarioData.PlatformAdmin, url + $"?monitoringNgoId={alfa}&monitoringNgoId={beta}").Should().Be(3);
+        Count(scenarioData.PlatformAdmin, url + $"?monitoringObserverId={bob.MonitoringObserverId}").Should().Be(1);
+        Count(scenarioData.PlatformAdmin, url + $"?monitoringObserverId={alice.MonitoringObserverId}&monitoringObserverId={bob.MonitoringObserverId}")
+            .Should().Be(3);
+        Count(scenarioData.PlatformAdmin, url + $"?monitoringObserverId={bob.MonitoringObserverId}&monitoringNgoId={alfa}").Should().Be(0);
+
+        // Every row names its NGO and observer.
+        Ids(scenarioData.PlatformAdmin, url + $"?monitoringObserverId={bob.MonitoringObserverId}", "monitoringObserverId")
+            .Should().Equal(bob.MonitoringObserverId.ToString());
+        Ids(scenarioData.PlatformAdmin, url + $"?monitoringObserverId={bob.MonitoringObserverId}", "monitoringNgoId")
+            .Should().Equal(beta.ToString());
+    }
+
+    [Test]
+    public void CorrectableRecords_ShouldSearchTheObserverEmail()
+    {
+        var scenarioData = TwoNgosScenario();
+        var url = $"/api/election-rounds/{scenarioData.ElectionRoundId}/polling-station-corrections:records";
+        var (_, bob) = Observers(scenarioData);
+
+        Count(scenarioData.PlatformAdmin, url + $"?searchText={Uri.EscapeDataString(bob.Email.ToUpperInvariant())}").Should().Be(1);
+    }
+
+    [Test]
+    public void RoundObservers_ShouldFindObserversOfEveryNgoByNameEmailOrId()
+    {
+        var scenarioData = TwoNgosScenario();
+        var url = $"/api/election-rounds/{scenarioData.ElectionRoundId}/monitoring-observers:all";
+        var (alfa, _) = MonitoringNgoIds(scenarioData);
+        var (alice, bob) = Observers(scenarioData);
+
+        Ids(scenarioData.PlatformAdmin, url, "id").Should()
+            .BeEquivalentTo([alice.MonitoringObserverId.ToString(), bob.MonitoringObserverId.ToString()]);
+        Ids(scenarioData.PlatformAdmin, url + $"?searchText={Uri.EscapeDataString(bob.Email)}", "id").Should()
+            .Equal(bob.MonitoringObserverId.ToString());
+        Ids(scenarioData.PlatformAdmin, url + $"?searchText={Uri.EscapeDataString(alice.DisplayName)}", "id").Should()
+            .Equal(alice.MonitoringObserverId.ToString());
+        Ids(scenarioData.PlatformAdmin, url + $"?searchText={bob.MonitoringObserverId.ToString()[..8].ToUpperInvariant()}", "id").Should()
+            .Contain(bob.MonitoringObserverId.ToString());
+        Ids(scenarioData.PlatformAdmin, url + $"?monitoringObserverId={bob.MonitoringObserverId}", "id").Should()
+            .Equal(bob.MonitoringObserverId.ToString());
+        Ids(scenarioData.PlatformAdmin, url + $"?monitoringNgoId={alfa}", "id").Should()
+            .Equal(alice.MonitoringObserverId.ToString());
+        Ids(scenarioData.PlatformAdmin, url + $"?monitoringNgoId={alfa}", "ngoName").Should()
+            .ContainSingle().Which.Should().StartWith($"{ScenarioNgo.Alfa}-");
+
+        scenarioData.AdminOfNgo(ScenarioNgos.Alfa).GetAsync(url).GetAwaiter().GetResult().StatusCode
+            .Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    /// <summary>Alice (Alfa) sent a form from Iasi and a quick report from Bacau; Bob (Beta) a form from Cluj.</summary>
+    private ScenarioData TwoNgosScenario() =>
+        ScenarioBuilder.New(CreateClient)
+            .WithObserver(ScenarioObserver.Alice)
+            .WithObserver(ScenarioObserver.Bob)
+            .WithNgo(ScenarioNgos.Alfa)
+            .WithNgo(ScenarioNgos.Beta)
+            .WithElectionRound(ScenarioElectionRound.A, er => er
+                .WithPollingStation(ScenarioPollingStation.Iasi, level1: "Iasi", number: "01/001")
+                .WithPollingStation(ScenarioPollingStation.Bacau, level1: "Bacau", number: "01/002")
+                .WithPollingStation(ScenarioPollingStation.Cluj, level1: "Cluj", number: "02/001")
+                .WithMonitoringNgo(ScenarioNgos.Alfa, ngo => ngo
+                    .WithMonitoringObserver(ScenarioObserver.Alice)
+                    .WithForm("A", form => form.WithSubmission(ScenarioObserver.Alice, ScenarioPollingStation.Iasi)))
+                .WithMonitoringNgo(ScenarioNgos.Beta, ngo => ngo
+                    .WithMonitoringObserver(ScenarioObserver.Bob)
+                    .WithForm("B", form => form.WithSubmission(ScenarioObserver.Bob, ScenarioPollingStation.Cluj)))
+                .WithQuickReport(ScenarioObserver.Alice, ScenarioPollingStation.Bacau))
+            .Please();
+
+    private static (Guid Alfa, Guid Beta) MonitoringNgoIds(ScenarioData scenarioData) =>
+        (scenarioData.ElectionRound.MonitoringNgoIdByName(ScenarioNgos.Alfa),
+            scenarioData.ElectionRound.MonitoringNgoIdByName(ScenarioNgos.Beta));
+
+    private static ((Guid MonitoringObserverId, string DisplayName, string Email) Alice,
+        (Guid MonitoringObserverId, string DisplayName, string Email) Bob) Observers(ScenarioData scenarioData)
+    {
+        var alice = scenarioData.ElectionRound.MonitoringNgoByName(ScenarioNgos.Alfa).ObserverByName(ScenarioObserver.Alice);
+        var bob = scenarioData.ElectionRound.MonitoringNgoByName(ScenarioNgos.Beta).ObserverByName(ScenarioObserver.Bob);
+        return ((alice.MonitoringObserverId, alice.DisplayName, alice.Email), (bob.MonitoringObserverId, bob.DisplayName, bob.Email));
     }
 
     private static List<string> Ids(HttpClient client, string url, string property) =>

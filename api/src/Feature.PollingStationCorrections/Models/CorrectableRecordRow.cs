@@ -4,6 +4,8 @@ internal record CorrectableRecordRow
 {
     public Guid Id { get; init; }
     public string RecordType { get; init; } = string.Empty;
+    public Guid MonitoringNgoId { get; init; }
+    public Guid MonitoringObserverId { get; init; }
     public string? ObserverName { get; init; }
     public string? ObserverEmail { get; init; }
     public int? SubmissionNumber { get; init; }
@@ -26,6 +28,8 @@ internal record CorrectableRecordRow
     {
         Id = Id,
         RecordType = RecordType,
+        MonitoringNgoId = MonitoringNgoId,
+        MonitoringObserverId = MonitoringObserverId,
         ObserverName = ObserverName ?? string.Empty,
         ObserverEmail = ObserverEmail,
         SubmissionNumber = SubmissionNumber,

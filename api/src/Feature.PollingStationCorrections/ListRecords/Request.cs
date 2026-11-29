@@ -1,15 +1,20 @@
-namespace Feature.PollingStationCorrections.ListRecords;
+﻿namespace Feature.PollingStationCorrections.ListRecords;
 
 public class Request : BaseSortPaginatedRequest
 {
     public Guid ElectionRoundId { get; set; }
 
+    /// <summary>Part of the observer's name or email, or of the NGO's name, case-insensitive.</summary>
     [QueryParam] public string? SearchText { get; set; }
 
     /// <summary>Only records of any of these types (repeat the key for several).</summary>
     [QueryParam] public CorrectableRecordType[]? RecordType { get; set; }
 
-    [QueryParam] public Guid? MonitoringNgoId { get; set; }
+    /// <summary>Only records of any of these monitoring NGOs (repeat the key for several).</summary>
+    [QueryParam] public Guid[]? MonitoringNgoId { get; set; }
+
+    /// <summary>Only records sent by any of these observers, by their round membership (repeat the key for several).</summary>
+    [QueryParam] public Guid[]? MonitoringObserverId { get; set; }
 
     /// <summary>Part of the record's id, case-insensitive ("3f2a" finds every record whose id contains it).</summary>
     [QueryParam] public string? IdFilter { get; set; }
