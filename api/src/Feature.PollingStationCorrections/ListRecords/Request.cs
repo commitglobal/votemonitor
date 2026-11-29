@@ -11,6 +11,9 @@ public class Request : BaseSortPaginatedRequest
 
     [QueryParam] public Guid? MonitoringNgoId { get; set; }
 
+    /// <summary>Part of the record's id, case-insensitive ("3f2a" finds every record whose id contains it).</summary>
+    [QueryParam] public string? IdFilter { get; set; }
+
     /// <summary>Part of the polling station number, case-insensitive ("01/" finds 01/001, 01/002…).</summary>
     [QueryParam] public string? PollingStationNumberFilter { get; set; }
 

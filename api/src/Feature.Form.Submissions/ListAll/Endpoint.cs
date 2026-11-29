@@ -9,6 +9,7 @@ public class Endpoint(INpgsqlConnectionFactory dbConnectionFactory)
     private const string Source = """
         "GetElectionRoundFormSubmissionRows"(@electionRoundId, @level1, @level2, @level3, @level4, @level5,
             @monitoringNgoId, @formId, @isCompleted, @fromDate, @toDate, @searchText)
+        WHERE @idFilter IS NULL OR "SubmissionId"::text ILIKE @idFilter
         """;
 
     public override void Configure()
@@ -63,6 +64,7 @@ public class Endpoint(INpgsqlConnectionFactory dbConnectionFactory)
             fromDate = req.FromDateFilter?.ToString("O"),
             toDate = req.ToDateFilter?.ToString("O"),
             searchText = string.IsNullOrWhiteSpace(req.SearchText) ? null : $"%{req.SearchText.Trim()}%",
+            idFilter = string.IsNullOrWhiteSpace(req.IdFilter) ? null : $"%{req.IdFilter.Trim()}%",
             sortExpression = GetSortExpression(req.SortColumnName, req.IsAscendingSorting),
             offset = PaginationHelper.CalculateSkip(req.PageSize, req.PageNumber),
             pageSize = req.PageSize

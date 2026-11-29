@@ -7,6 +7,9 @@ public class Request : BaseSortPaginatedRequest
 
     [QueryParam] public string? SearchText { get; set; }
 
+    /// <summary>Part of the submission's id, case-insensitive.</summary>
+    [QueryParam] public string? IdFilter { get; set; }
+
     // Each level filter keeps the submissions matching any of its values (repeat the key for several).
     [QueryParam] public string[]? Level1Filter { get; set; }
     [QueryParam] public string[]? Level2Filter { get; set; }

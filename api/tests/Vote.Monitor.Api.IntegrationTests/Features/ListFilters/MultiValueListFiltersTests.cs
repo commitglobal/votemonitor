@@ -208,6 +208,41 @@ public class MultiValueListFiltersTests : BaseApiTestFixture
         Count(scenarioData.PlatformAdmin, url + "?level1Filter=").Should().Be(2);
     }
 
+    [Test]
+    public void CorrectableRecords_ShouldMatchPartOfTheId()
+    {
+        var scenarioData = RecordsScenario();
+        var url = $"/api/election-rounds/{scenarioData.ElectionRoundId}/polling-station-corrections:records";
+
+        var ids = Ids(scenarioData.PlatformAdmin, url, "id");
+        ids.Should().HaveCount(3);
+        var id = ids[0];
+
+        // Any part of the id, whatever its case.
+        Ids(scenarioData.PlatformAdmin, url + $"?idFilter={id}", "id").Should().Equal(id);
+        Ids(scenarioData.PlatformAdmin, url + $"?idFilter={id.Substring(9, 9).ToUpperInvariant()}", "id").Should().Contain(id);
+        Count(scenarioData.PlatformAdmin, url + "?idFilter=not-an-id").Should().Be(0);
+        Count(scenarioData.PlatformAdmin, url + "?idFilter=").Should().Be(3);
+    }
+
+    [Test]
+    public void AllFormSubmissions_ShouldMatchPartOfTheId()
+    {
+        var scenarioData = RecordsScenario();
+        var url = $"/api/election-rounds/{scenarioData.ElectionRoundId}/form-submissions:all";
+
+        var ids = Ids(scenarioData.PlatformAdmin, url, "submissionId");
+        ids.Should().HaveCount(2);
+        var id = ids[0];
+
+        Ids(scenarioData.PlatformAdmin, url + $"?idFilter={id}", "submissionId").Should().Equal(id);
+        Ids(scenarioData.PlatformAdmin, url + $"?idFilter={id.Substring(9, 9).ToUpperInvariant()}", "submissionId").Should().Contain(id);
+        Count(scenarioData.PlatformAdmin, url + "?idFilter=not-an-id").Should().Be(0);
+    }
+
+    private static List<string> Ids(HttpClient client, string url, string property) =>
+        client.GetResponse<PagedResponse<JsonElement>>(url).Items.Select(x => x.GetProperty(property).GetString()!).ToList();
+
     private static int Count(HttpClient client, string url) =>
         client.GetResponse<PagedResponse<JsonElement>>(url).TotalCount;
 }
