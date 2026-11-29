@@ -44,4 +44,26 @@ public class V2ReportFilterFieldsTests
 
         filter.Sql.Should().Be("""(COALESCE(s."Tags", '{}') && ARRAY[@filter_0::text]::text[])""");
     }
+
+    [Theory]
+    [InlineData("FormSubmissions")]
+    [InlineData("IncidentReports")]
+    public void IsCompleted_ShouldMatchMarkedCompletedOrNothingLeftUnanswered(string report)
+    {
+        var fields = report == "FormSubmissions" ? V2ReportFilterFields.FormSubmissions : V2ReportFilterFields.IncidentReports;
+
+        var filter = new FilterSqlCompiler(fields, parameterPrefixer: FilterSqlCompiler.FunctionParameter)
+            .Build(Rule(new { op = "eq", field = "isCompleted", value = true }));
+
+        // The app only offers "mark as completed" while questions are unanswered: a fully answered record counts too.
+        filter.Sql.Should().Contain("""(s."IsCompleted" OR s."NumberOfUnansweredQuestions" = 0)""");
+        JsonNode.Parse(filter.ToJsonParameters())!["filter_0"]!.GetValue<bool>().Should().BeTrue();
+    }
+
+    [Fact]
+    public void IsCompleted_ShouldNotBeACitizenOrQuickReportField()
+    {
+        V2ReportFilterFields.CitizenReports.Should().NotContainKey("isCompleted");
+        V2ReportFilterFields.QuickReports.Should().NotContainKey("isCompleted");
+    }
 }
