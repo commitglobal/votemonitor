@@ -830,7 +830,7 @@ public class IncidentReportsDataTableGeneratorTests
             incidentReport.TimeSubmitted.ToString("s"),
             incidentReport.FollowUpStatus.Value,
             string.Join("; ", incidentReport.Labels),
-            incidentReport.CompletedByRule,
+            incidentReport.Completed,
             incidentReport.LocationType.ToString(),
             incidentReport.LocationDescription ?? "",
             incidentReport.Level1 ?? "",

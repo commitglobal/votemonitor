@@ -811,7 +811,7 @@ public class FormSubmissionsDataTableGeneratorTests
             submission.TimeSubmitted.ToString("s"),
             submission.FollowUpStatus.Value,
             string.Join("; ", submission.Labels),
-            submission.IsCompleted,
+            submission.Completed,
             submission.Level1,
             submission.Level2,
             submission.Level3,
