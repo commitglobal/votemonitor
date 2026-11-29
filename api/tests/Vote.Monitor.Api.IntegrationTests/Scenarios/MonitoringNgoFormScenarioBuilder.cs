@@ -22,10 +22,10 @@ public class MonitoringNgoFormScenarioBuilder
     }
     
     public MonitoringNgoFormScenarioBuilder WithSubmission(ScenarioObserver observer,
-        ScenarioPollingStation pollingStation)
+        ScenarioPollingStation pollingStation, bool answerAllQuestions = false)
     { 
         var pollingStationId = ParentBuilder.ParentBuilder.PollingStationByName(pollingStation);
-        var submission = new SubmissionFaker(_form.Id, pollingStationId, _form.Questions).Generate();
+        var submission = new SubmissionFaker(_form.Id, pollingStationId, _form.Questions, answerAllQuestions).Generate();
 
         var observerClient = ParentBuilder.ParentBuilder.ParentBuilder.ClientFor(observer);
 
