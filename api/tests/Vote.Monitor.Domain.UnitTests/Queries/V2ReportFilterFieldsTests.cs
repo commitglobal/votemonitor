@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vote.Monitor.Core.RulesEngine;
 using Vote.Monitor.Core.RulesEngine.Rules;
@@ -65,5 +65,55 @@ public class V2ReportFilterFieldsTests
     {
         V2ReportFilterFields.CitizenReports.Should().NotContainKey("isCompleted");
         V2ReportFilterFields.QuickReports.Should().NotContainKey("isCompleted");
+    }
+
+    [Theory]
+    [InlineData("FormSubmissions")]
+    [InlineData("IncidentReports")]
+    [InlineData("CitizenReports")]
+    public void NumberOfFlaggedAnswers_ShouldCompareTheCount(string report)
+    {
+        var fields = report == "FormSubmissions" ? V2ReportFilterFields.FormSubmissions
+            : report == "IncidentReports" ? V2ReportFilterFields.IncidentReports
+            : V2ReportFilterFields.CitizenReports;
+
+        var filter = new FilterSqlCompiler(fields, parameterPrefixer: FilterSqlCompiler.FunctionParameter)
+            .Build(Rule(new { op = "gte", field = "numberOfFlaggedAnswers", value = 2 }));
+
+        filter.Sql.Should().Contain("""s."NumberOfFlaggedAnswers" >=""");
+        JsonNode.Parse(filter.ToJsonParameters())!["filter_0"]!.GetValue<int>().Should().Be(2);
+    }
+
+    [Fact]
+    public void NumberOfFlaggedAnswers_ShouldTakeARange()
+    {
+        var filter = new FilterSqlCompiler(V2ReportFilterFields.FormSubmissions)
+            .Build(Rule(new { op = "between", field = "numberOfFlaggedAnswers", from = 1, to = 3 }));
+
+        filter.Sql.Should().Be("""(s."NumberOfFlaggedAnswers" >= @filter_0::integer AND s."NumberOfFlaggedAnswers" <= @filter_1::integer)""");
+    }
+
+    [Fact]
+    public void NumberOfFlaggedAnswers_ShouldTakeAnyOf()
+    {
+        var filter = new FilterSqlCompiler(V2ReportFilterFields.FormSubmissions)
+            .Build(Rule(new { op = "in", field = "numberOfFlaggedAnswers", values = new[] { 1, 2 } }));
+
+        filter.Sql.Should().Be("""s."NumberOfFlaggedAnswers" IN (@filter_0::integer, @filter_1::integer)""");
+    }
+
+    [Fact]
+    public void NumberOfFlaggedAnswers_ShouldRejectFractions()
+    {
+        var act = () => new FilterSqlCompiler(V2ReportFilterFields.FormSubmissions)
+            .Build(Rule(new { op = "eq", field = "numberOfFlaggedAnswers", value = 1.5 }));
+
+        act.Should().Throw<ArgumentException>();
+    }
+
+    [Fact]
+    public void NumberOfFlaggedAnswers_ShouldNotBeAQuickReportField()
+    {
+        V2ReportFilterFields.QuickReports.Should().NotContainKey("numberOfFlaggedAnswers");
     }
 }

@@ -1,4 +1,4 @@
-using Vote.Monitor.Core.RulesEngine.Rules;
+﻿using Vote.Monitor.Core.RulesEngine.Rules;
 
 namespace Vote.Monitor.Core.RulesEngine;
 
@@ -10,6 +10,16 @@ public static class FilterOperators
         FilterOps.Lt, FilterOps.Lte,
         FilterOps.Gt, FilterOps.Gte,
         FilterOps.Between
+    ];
+
+    // A count or another number: compared, or one of / none of a list ("is 1", "is 2" in the filter bar).
+    public static readonly HashSet<string> Number =
+    [
+        FilterOps.Eq, FilterOps.Ne,
+        FilterOps.Lt, FilterOps.Lte,
+        FilterOps.Gt, FilterOps.Gte,
+        FilterOps.Between,
+        FilterOps.In, FilterOps.NotIn
     ];
 
     public static readonly HashSet<string> Set =
