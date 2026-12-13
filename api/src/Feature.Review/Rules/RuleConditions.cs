@@ -235,8 +235,9 @@ public static class RuleConditions
         if (recordType != ReportRecordType.QuickReport)
         {
             fields["formId"] = listFields["formId"];
-            // Records with answers: whether any answer is flagged, and how many of the questions shown were answered.
+            // Records with answers: whether any answer is flagged and how many, and how many of the questions shown were answered.
             fields["hasFlaggedAnswers"] = listFields["hasFlaggedAnswers"];
+            fields["numberOfFlaggedAnswers"] = listFields["numberOfFlaggedAnswers"];
             fields["questionsAnswered"] = listFields["questionsAnswered"];
             fields["hasNotes"] = listFields["hasNotes"];
         }

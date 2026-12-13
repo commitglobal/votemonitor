@@ -97,6 +97,13 @@ public static class V2ReportFilterFields
     private static readonly FilterField IsCompletedField =
         new(IsCompletedSql, "boolean", FilterOperators.Boolean, FilterValue.Boolean);
 
+    /// <summary>
+    /// How many of a record's answers are flagged (a whole number): is, is not, less than, at most, more than, at least,
+    /// between, any of, none of.
+    /// </summary>
+    private static readonly FilterField FlaggedAnswersCountField =
+        new("s.\"NumberOfFlaggedAnswers\"", "integer", FilterOperators.Number, FilterValue.Integer);
+
     public static readonly IReadOnlyDictionary<string, FilterField> FormSubmissions =
         new Dictionary<string, FilterField>
         {
@@ -123,6 +130,7 @@ public static class V2ReportFilterFields
                 FilterValue.UtcDateTimeOffset),
             ["hasFlaggedAnswers"] = new("(s.\"NumberOfFlaggedAnswers\" > 0)", "boolean",
                 FilterOperators.Boolean, FilterValue.Boolean),
+            ["numberOfFlaggedAnswers"] = FlaggedAnswersCountField,
             ["hasNotes"] = new("s.\"HasNotes\"", "boolean", FilterOperators.Boolean, FilterValue.Boolean),
             ["hasComments"] = new("s.\"HasComments\"", "boolean", FilterOperators.Boolean, FilterValue.Boolean),
             ["hasAttachments"] = new("s.\"HasAttachments\"", "boolean", FilterOperators.Boolean,
@@ -161,6 +169,7 @@ public static class V2ReportFilterFields
                 FilterValue.UtcDateTimeOffset),
             ["hasFlaggedAnswers"] = new("(s.\"NumberOfFlaggedAnswers\" > 0)", "boolean",
                 FilterOperators.Boolean, FilterValue.Boolean),
+            ["numberOfFlaggedAnswers"] = FlaggedAnswersCountField,
             ["followUpStatus"] = FollowUp("s.\"Id\"", "CitizenReport"),
             // The record's own fixed value (older query parameters); the NGO's own status is "followUpStatus".
             ["recordFollowUpStatus"] = new("s.\"FollowUpStatus\"", "text", FilterOperators.Set, FilterValue.Enum<CitizenReportFollowUpStatus>()),
@@ -202,6 +211,7 @@ public static class V2ReportFilterFields
                 FilterValue.UtcDateTimeOffset),
             ["hasFlaggedAnswers"] = new("(s.\"NumberOfFlaggedAnswers\" > 0)", "boolean",
                 FilterOperators.Boolean, FilterValue.Boolean),
+            ["numberOfFlaggedAnswers"] = FlaggedAnswersCountField,
             ["followUpStatus"] = FollowUp("s.\"Id\"", "IncidentReport"),
             // The record's own fixed value (older query parameters); the NGO's own status is "followUpStatus".
             ["recordFollowUpStatus"] = new("s.\"FollowUpStatus\"", "text", FilterOperators.Set, FilterValue.Enum<IncidentReportFollowUpStatus>()),
